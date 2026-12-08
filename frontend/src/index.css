@@ -500,20 +500,37 @@ body {
 }
 
 /* Book Parcel Layouts */
+.book-container-centered {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.book-container-wide {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
 .book-single {
-  max-width: 680px;
+  width: 100%;
 }
 
 .book-grid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: 1.35fr 1fr;
   gap: 1.5rem;
   align-items: start;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 1rem;
 }
 
 .breakdown-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
+  border-top: 4px solid var(--royal-600);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   padding: 1.5rem;
@@ -868,7 +885,8 @@ body {
 }
 
 @media (max-width: 560px) {
-  .radio-grid {
+  .radio-grid,
+  .form-row-2 {
     grid-template-columns: 1fr;
   }
 

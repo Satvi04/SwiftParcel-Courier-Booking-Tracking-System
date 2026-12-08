@@ -138,20 +138,22 @@ const BookParcelPage = () => {
     <div className="app-shell">
       <NavBar />
       <main className="page-container">
-        <div className="page-header">
-          <div>
-            <h1 className="page-title">Book a Parcel</h1>
-            <p className="page-subtitle">
-              Dispatch a shipment from an operational SwiftParcel hub with instant tariff preview.
-            </p>
+        <div className={bookedParcel ? 'book-container-wide' : 'book-container-centered'}>
+          <div className="page-header">
+            <div>
+              <h1 className="page-title">Book a Parcel</h1>
+              <p className="page-subtitle">
+                Dispatch a shipment from an operational SwiftParcel hub with instant tariff
+                preview.
+              </p>
+            </div>
+            <Link to="/my-parcels" className="btn btn-secondary">
+              View My Parcels
+            </Link>
           </div>
-          <Link to="/my-parcels" className="btn btn-secondary">
-            View My Parcels
-          </Link>
-        </div>
 
-        <div className={bookedParcel ? 'book-grid' : 'book-single'}>
-          <section className="card">
+          <div className={bookedParcel ? 'book-grid' : 'book-single'}>
+            <section className="card">
             <h2 className="section-heading">Shipment Details</h2>
             <p className="page-subtitle" style={{ marginBottom: '1.25rem' }}>
               Select your dispatch hub, destination, weight, and preferred delivery tier.
@@ -211,38 +213,40 @@ const BookParcelPage = () => {
                 )}
               </div>
 
-              <div className="form-group">
-                <label className="form-label" htmlFor="destination-city">
-                  Destination City
-                </label>
-                <input
-                  id="destination-city"
-                  type="text"
-                  className="form-input"
-                  placeholder="e.g. Bengaluru"
-                  value={destinationCity}
-                  onChange={(e) => setDestinationCity(e.target.value)}
-                  required
-                />
-              </div>
+              <div className="form-row-2">
+                <div className="form-group">
+                  <label className="form-label" htmlFor="destination-city">
+                    Destination City
+                  </label>
+                  <input
+                    id="destination-city"
+                    type="text"
+                    className="form-input"
+                    placeholder="e.g. Bengaluru"
+                    value={destinationCity}
+                    onChange={(e) => setDestinationCity(e.target.value)}
+                    required
+                  />
+                </div>
 
-              <div className="form-group">
-                <label className="form-label" htmlFor="weight-kg">
-                  Weight (kg)
-                </label>
-                <input
-                  id="weight-kg"
-                  type="number"
-                  step="0.1"
-                  min="0.1"
-                  max="30"
-                  className="form-input"
-                  placeholder="0.1 to 30 kg"
-                  value={weightKg}
-                  onChange={(e) => setWeightKg(e.target.value)}
-                  required
-                />
-                <p className="form-hint">Allowed parcel weight: 0.1 kg to 30 kg.</p>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="weight-kg">
+                    Weight (kg)
+                  </label>
+                  <input
+                    id="weight-kg"
+                    type="number"
+                    step="0.1"
+                    min="0.1"
+                    max="30"
+                    className="form-input"
+                    placeholder="0.1 to 30 kg"
+                    value={weightKg}
+                    onChange={(e) => setWeightKg(e.target.value)}
+                    required
+                  />
+                  <p className="form-hint">Allowed parcel weight: 0.1 kg to 30 kg.</p>
+                </div>
               </div>
 
               <div className="form-group">
@@ -337,6 +341,7 @@ const BookParcelPage = () => {
               </div>
             </aside>
           )}
+          </div>
         </div>
       </main>
     </div>
