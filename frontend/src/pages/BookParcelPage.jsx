@@ -55,21 +55,24 @@ const BookParcelPage = () => {
     };
   }, []);
 
-  // Derive live estimated charge & breakdown directly during render (no derived state)
+  // Derive live estimated charge directly during render (no derived state)
   const numericWeight = Number(weightKg);
   const isWeightValid =
     weightKg !== '' &&
     !Number.isNaN(numericWeight) &&
     Number.isFinite(numericWeight) &&
     numericWeight > 0;
-  const baseFee = isWeightValid ? 50 : 0;
-  const weightFee = isWeightValid ? 20 * numericWeight : 0;
-  const standardSubtotal = baseFee + weightFee;
-  const expressSurcharge =
-    isWeightValid && serviceType === 'express' ? standardSubtotal * 0.5 : 0;
+  const standardSubtotal = isWeightValid ? 50 + 20 * numericWeight : 0;
   const estimatedCharge = isWeightValid
     ? Math.round(serviceType === 'express' ? standardSubtotal * 1.5 : standardSubtotal)
     : 0;
+
+  // Derive booked parcel breakdown during render when a booking succeeds
+  const bookedBaseFee = bookedParcel ? 50 : 0;
+  const bookedWeightFee = bookedParcel ? 20 * bookedParcel.weightKg : 0;
+  const bookedSubtotal = bookedBaseFee + bookedWeightFee;
+  const bookedSurcharge =
+    bookedParcel && bookedParcel.serviceType === 'express' ? bookedSubtotal * 0.5 : 0;
 
   const selectedHub = hubs.find((hub) => hub._id === originHubId);
 
@@ -147,7 +150,7 @@ const BookParcelPage = () => {
           </Link>
         </div>
 
-        <div className="book-grid">
+        <div className={bookedParcel ? 'book-grid' : 'book-single'}>
           <section className="card">
             <h2 className="section-heading">Shipment Details</h2>
             <p className="page-subtitle" style={{ marginBottom: '1.25rem' }}>
@@ -279,6 +282,11 @@ const BookParcelPage = () => {
                 </div>
               </div>
 
+              <div className="breakdown-total" style={{ marginBottom: '1rem' }}>
+                <span className="breakdown-total-label">Live Estimated Charge</span>
+                <span className="breakdown-total-amount">₹{estimatedCharge}</span>
+              </div>
+
               <button
                 type="submit"
                 className="btn btn-royal btn-full"
@@ -289,49 +297,46 @@ const BookParcelPage = () => {
             </form>
           </section>
 
-          <aside className="breakdown-card">
-            <h2 className="section-heading">Estimated Charge Breakdown</h2>
-            <p className="page-subtitle">
-              Live fare preview based on weight and service tier.
-            </p>
+          {bookedParcel && (
+            <aside className="breakdown-card">
+              <h2 className="section-heading">Estimated Charge Breakdown</h2>
+              <p className="page-subtitle">
+                Charge details for tracking ID{' '}
+                <strong style={{ fontFamily: 'monospace' }}>{bookedParcel.trackingId}</strong>.
+              </p>
 
-            <div className="breakdown-rows">
-              <div className="breakdown-row">
-                <span>Base Handling Fee</span>
-                <strong>₹{baseFee}</strong>
+              <div className="breakdown-rows">
+                <div className="breakdown-row">
+                  <span>Base Handling Fee</span>
+                  <strong>₹{bookedBaseFee}</strong>
+                </div>
+                <div className="breakdown-row">
+                  <span>Weight Charge ({bookedParcel.weightKg} kg × ₹20)</span>
+                  <strong>₹{bookedWeightFee.toFixed(2).replace(/\.00$/, '')}</strong>
+                </div>
+                <div className="breakdown-row">
+                  <span>Standard Subtotal</span>
+                  <strong>₹{bookedSubtotal.toFixed(2).replace(/\.00$/, '')}</strong>
+                </div>
+                <div className="breakdown-row">
+                  <span>
+                    Service Multiplier (
+                    {bookedParcel.serviceType === 'express' ? 'Express 1.5×' : 'Standard 1.0×'})
+                  </span>
+                  <strong>
+                    {bookedParcel.serviceType === 'express'
+                      ? `+₹${bookedSurcharge.toFixed(2).replace(/\.00$/, '')}`
+                      : '₹0'}
+                  </strong>
+                </div>
               </div>
-              <div className="breakdown-row">
-                <span>
-                  Weight Charge ({isWeightValid ? `${numericWeight} kg × ₹20` : '0 kg'})
-                </span>
-                <strong>₹{weightFee.toFixed(2).replace(/\.00$/, '')}</strong>
-              </div>
-              <div className="breakdown-row">
-                <span>Standard Subtotal</span>
-                <strong>₹{standardSubtotal.toFixed(2).replace(/\.00$/, '')}</strong>
-              </div>
-              <div className="breakdown-row">
-                <span>
-                  Service Multiplier ({serviceType === 'express' ? 'Express 1.5×' : 'Standard 1.0×'})
-                </span>
-                <strong>
-                  {serviceType === 'express'
-                    ? `+₹${expressSurcharge.toFixed(2).replace(/\.00$/, '')}`
-                    : '₹0'}
-                </strong>
-              </div>
-            </div>
 
-            <div className="breakdown-total">
-              <span className="breakdown-total-label">Live Estimated Charge</span>
-              <span className="breakdown-total-amount">₹{estimatedCharge}</span>
-            </div>
-
-            <p className="server-note">
-              Note: Final payable charge is recalculated and enforced by the backend server upon
-              submission.
-            </p>
-          </aside>
+              <div className="breakdown-total" style={{ marginBottom: 0 }}>
+                <span className="breakdown-total-label">Total Charge</span>
+                <span className="breakdown-total-amount">₹{bookedParcel.charge}</span>
+              </div>
+            </aside>
+          )}
         </div>
       </main>
     </div>
